@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- saved from url=(0148)file:///Users/mrnajm/Library/Containers/net.whatsapp.WhatsApp/Data/tmp/documents/B8191987-D89C-492D-A0B9-C58A5D1A0A96/pinterest_reschedule_tool.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pin Rotation — Pinterest Reschedule Tool</title>
+<style>
+  :root{
+    --bg:#f4f5f3;
+    --panel:#ffffff;
+    --ink:#1c1f1e;
+    --ink-soft:#565b58;
+    --line:#dcdfda;
+    --accent:#c8342f;
+    --accent-ink:#ffffff;
+    --code-bg:#eceeea;
+    --ok:#1a7a3d;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#17181a; --panel:#222423; --ink:#eef0ec; --ink-soft:#9aa39c;
+      --line:#3a3d39; --code-bg:#2b2d29; --ok:#4ade80;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#17181a; --panel:#222423; --ink:#eef0ec; --ink-soft:#9aa39c;
+    --line:#3a3d39; --code-bg:#2b2d29; --ok:#4ade80;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.5;
+    padding:32px 18px 80px;
+  }
+  .app{max-width:720px; margin:0 auto;}
+  header h1{
+    font-size:1.5rem; margin:0 0 4px; letter-spacing:-0.01em;
+  }
+  header p{color:var(--ink-soft); margin:0 0 32px; max-width:52ch;}
+
+  .step{
+    position:relative;
+    padding:0 0 32px 34px;
+    border-left:2px solid var(--line);
+    margin-left:13px;
+  }
+  .step:last-child{border-left-color:transparent;}
+  .step-num{
+    position:absolute; left:-15px; top:0;
+    width:28px; height:28px; border-radius:50%;
+    background:var(--panel); border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:0.8rem; color:var(--ink-soft);
+  }
+  .step.active .step-num{border-color:var(--accent); color:var(--accent);}
+  .step h2{font-size:1.05rem; margin:2px 0 12px;}
+  .step[hidden]{display:none;}
+
+  textarea, input[type=text], input[type=number], input[type=datetime-local], select{
+    width:100%; font-family:var(--sans); font-size:0.92rem;
+    padding:9px 10px; border:1px solid var(--line); border-radius:6px;
+    background:var(--panel); color:var(--ink);
+  }
+  textarea{font-family:var(--mono); font-size:0.8rem; resize:vertical;}
+  label{display:block; font-size:0.82rem; color:var(--ink-soft); margin:14px 0 5px;}
+  .row{display:flex; gap:14px; flex-wrap:wrap;}
+  .row > div{flex:1 1 200px;}
+  .hint{font-size:0.8rem; color:var(--ink-soft); margin-top:10px;}
+  code{font-family:var(--mono); background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:0.85em;}
+
+  .filebtn{
+    display:inline-block; padding:9px 14px; border:1px dashed var(--line);
+    border-radius:6px; cursor:pointer; font-size:0.85rem; color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .filebtn:hover{border-color:var(--accent); color:var(--accent);}
+  input[type=file]{display:none;}
+
+  button{
+    font-family:var(--sans); font-size:0.9rem; font-weight:600;
+    padding:11px 18px; border-radius:6px; border:1px solid var(--accent);
+    background:var(--accent); color:var(--accent-ink); cursor:pointer;
+    margin-top:14px;
+  }
+  button.secondary{background:var(--panel); color:var(--ink); border-color:var(--line);}
+  button:disabled{opacity:0.45; cursor:not-allowed;}
+  button:hover:not(:disabled){filter:brightness(1.06);}
+
+  .status{font-size:0.83rem; margin-top:10px; color:var(--ink-soft);}
+  .status.ok{color:var(--ok);}
+  .status.err{color:var(--accent);}
+
+  .tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:6px; margin-top:14px;}
+  table{border-collapse:collapse; width:100%; font-family:var(--mono); font-size:0.78rem;}
+  th,td{padding:6px 9px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  th{background:var(--code-bg); color:var(--ink-soft); font-weight:600;}
+  td.changed{color:var(--accent); font-weight:600;}
+  .note{font-size:0.8rem; color:var(--ink-soft); margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Pin Rotation</h1>
+    <p>Reorders pins so products rotate one-at-a-time instead of publishing 10 in a row, then reschedules them at a fixed interval in Pinterest's required UTC format.</p>
+  </header>
+
+  <section class="step active" id="step1">
+    <div class="step-num">1</div>
+    <h2>Load your pins</h2>
+    <label class="filebtn" for="fileInput">Choose CSV file…</label>
+    <input type="file" id="fileInput" accept=".csv,text/csv">
+    <label for="csvText">…or paste CSV content</label>
+    <textarea id="csvText" rows="6" placeholder="Title,Media URL,Pinterest board,Description,Link,Publish date,Keywords
+Cozy Fall Sweater,https://example.com/img1.jpg,Fall Outfits,Soft knit sweater for chilly days,https://mystore.com/product1,2026-01-01T09:00:00,fall fashion; sweater; cozy"></textarea>
+    <button id="loadBtn">Load data</button>
+    <div class="status" id="loadStatus"></div>
+  </section>
+
+  <section class="step" id="step2" hidden="">
+    <div class="step-num">2</div>
+    <h2>Configure the rotation</h2>
+
+    <div class="row">
+      <div>
+        <label for="sortCol">Sort by (optional, before grouping)</label>
+        <select id="sortCol"></select>
+      </div>
+      <div>
+        <label for="dateCol">Date/time column to overwrite</label>
+        <select id="dateCol"></select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="chunkSize">Pins per product</label>
+        <input type="number" id="chunkSize" value="10" min="1">
+      </div>
+      <div>
+        <label for="interval">Minutes between pins</label>
+        <input type="number" id="interval" value="25" min="1">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="startDateTime">Start date &amp; time</label>
+        <input type="datetime-local" id="startDateTime">
+      </div>
+      <div>
+        <label for="tzMode">This time is</label>
+        <select id="tzMode">
+          <option value="local">In my local timezone (convert to UTC)</option>
+          <option value="utc">Already in UTC</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="hint">Dates are written as <code>YYYY-MM-DDTHH:MM:SS</code> in UTC — the exported file is formatted automatically, whichever option you pick above.</p>
+
+    <button id="runBtn">Shuffle &amp; reschedule</button>
+    <div class="status" id="runStatus"></div>
+  </section>
+
+  <section class="step" id="step3" hidden="">
+    <div class="step-num">3</div>
+    <h2>Preview &amp; export</h2>
+    <div class="tablewrap"><table id="previewTable"></table></div>
+    <p class="note" id="previewNote"></p>
+    <button id="exportBtn" class="secondary">Export CSV</button>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+let headers = [];
+let rows = [];
+let resultRows = [];
+
+const $ = id => document.getElementById(id);
+
+// ---------- Step 1: load ----------
+$('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { $('csvText').value = ev.target.result; };
+  reader.readAsText(file);
+});
+
+$('loadBtn').addEventListener('click', () => {
+  const text = $('csvText').value.trim();
+  const statusEl = $('loadStatus');
+  if (!text) {
+    statusEl.textContent = 'Paste CSV content or choose a file first.';
+    statusEl.className = 'status err';
+    return;
+  }
+  const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
+  if (parsed.errors.length) {
+    statusEl.textContent = 'Could not parse this CSV: ' + parsed.errors[0].message;
+    statusEl.className = 'status err';
+    return;
+  }
+  headers = parsed.meta.fields || [];
+  rows = parsed.data;
+  if (!rows.length || !headers.length) {
+    statusEl.textContent = 'No rows found — check the CSV has a header row.';
+    statusEl.className = 'status err';
+    return;
+  }
+
+  statusEl.textContent = `Loaded ${rows.length} rows · ${headers.length} columns.`;
+  statusEl.className = 'status ok';
+
+  populateSelect('sortCol', headers, /^id$|id/i, true);
+  populateSelect('dateCol', headers, /date|publish|schedule/i, false);
+
+  $('step2').hidden = false;
+  $('step2').classList.add('active');
+  $('step1').classList.remove('active');
+});
+
+function populateSelect(id, opts, autoMatchRegex, allowNone) {
+  const sel = $(id);
+  sel.innerHTML = '';
+  if (allowNone) {
+    const optNone = document.createElement('option');
+    optNone.value = ''; optNone.textContent = '— keep file order —';
+    sel.appendChild(optNone);
+  }
+  let bestMatch = null;
+  opts.forEach(h => {
+    const o = document.createElement('option');
+    o.value = h; o.textContent = h;
+    sel.appendChild(o);
+    if (!bestMatch && autoMatchRegex.test(h)) bestMatch = h;
+  });
+  if (bestMatch) sel.value = bestMatch;
+}
+
+// ---------- Step 2: shuffle + reschedule ----------
+$('runBtn').addEventListener('click', () => {
+  const statusEl = $('runStatus');
+  const startVal = $('startDateTime').value;
+  if (!startVal) {
+    statusEl.textContent = 'Pick a start date & time first.';
+    statusEl.className = 'status err';
+    return;
+  }
+  const dateCol = $('dateCol').value;
+  if (!dateCol) {
+    statusEl.textContent = 'Choose which column holds the publish date/time.';
+    statusEl.className = 'status err';
+    return;
+  }
+  const chunkSize = Math.max(1, parseInt($('chunkSize').value, 10) || 10);
+  const interval = Math.max(1, parseInt($('interval').value, 10) || 25);
+  const sortCol = $('sortCol').value;
+  const tzMode = $('tzMode').value;
+
+  let working = rows.slice();
+  if (sortCol) {
+    working.sort((a, b) => {
+      const av = parseFloat(a[sortCol]), bv = parseFloat(b[sortCol]);
+      if (!isNaN(av) && !isNaN(bv)) return av - bv;
+      return String(a[sortCol]).localeCompare(String(b[sortCol]));
+    });
+  }
+
+  // group into chunks of `chunkSize` (one chunk per product), then round-robin
+  const chunks = [];
+  for (let i = 0; i < working.length; i += chunkSize) {
+    chunks.push(working.slice(i, i + chunkSize));
+  }
+  const maxLen = Math.max(...chunks.map(c => c.length));
+  const rotated = [];
+  for (let j = 0; j < maxLen; j++) {
+    for (let c = 0; c < chunks.length; c++) {
+      if (chunks[c][j]) rotated.push(chunks[c][j]);
+    }
+  }
+
+  const base = parseBase(startVal, tzMode);
+  resultRows = rotated.map((row, i) => {
+    const d = new Date(base.getTime() + i * interval * 60000);
+    return { ...row, [dateCol]: formatUTC(d) };
+  });
+
+  statusEl.textContent = `${resultRows.length} pins reordered across ${chunks.length} products, spaced ${interval} min apart.`;
+  statusEl.className = 'status ok';
+
+  renderPreview(dateCol);
+  $('step3').hidden = false;
+  $('step3').classList.add('active');
+  $('step2').classList.remove('active');
+});
+
+function parseBase(value, tzMode) {
+  const [datePart, timePart] = value.split('T');
+  const [y, m, d] = datePart.split('-').map(Number);
+  const [h, mi] = timePart.split(':').map(Number);
+  return tzMode === 'utc'
+    ? new Date(Date.UTC(y, m - 1, d, h, mi))
+    : new Date(y, m - 1, d, h, mi);
+}
+
+function formatUTC(d) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+}
+
+// ---------- Step 3: preview + export ----------
+function renderPreview(dateCol) {
+  const table = $('previewTable');
+  const showN = Math.min(25, resultRows.length);
+  let html = '<thead><tr>' + headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr></thead><tbody>';
+  for (let i = 0; i < showN; i++) {
+    html += '<tr>' + headers.map(h => {
+      const cls = h === dateCol ? ' class="changed"' : '';
+      return `<td${cls}>${escapeHtml(String(resultRows[i][h] ?? ''))}</td>`;
+    }).join('') + '</tr>';
+  }
+  html += '</tbody>';
+  table.innerHTML = html;
+
+  const note = $('previewNote');
+  const first = resultRows[0][dateCol], last = resultRows[resultRows.length - 1][dateCol];
+  note.textContent = resultRows.length > showN
+    ? `Showing first ${showN} of ${resultRows.length} rows. Schedule runs ${first} → ${last} (UTC).`
+    : `Schedule runs ${first} → ${last} (UTC).`;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+$('exportBtn').addEventListener('click', () => {
+  const csv = Papa.unparse({ fields: headers, data: resultRows.map(r => headers.map(h => r[h] ?? '')) });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pinterest_rescheduled.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+</script>
+
+
+</body></html>
